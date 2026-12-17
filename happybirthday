@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Днём Рождения, Дима! 🎂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f7e9e4;
+    --brown: #5a3a2e;
+    --pink: #f28fb1;
+    --yellow: #ffd166;
+    --red: #e85d5d;
+    --cream: #fff6ea;
+    --text: #4a2e26;
+  }
+
+  body {
+    font-family: 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, #ffe0ec, transparent 45%),
+      radial-gradient(circle at 85% 90%, #fff0c2, transparent 45%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 14px;
+    background: repeating-linear-gradient(90deg,
+      var(--brown) 0 14px, var(--cream) 14px 28px);
+    z-index: 999;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 54px 18px 130px; }
+
+  /* Пока двери закрыты — контент скрыт и скролл заблокирован */
+  body:not(.entered) { overflow: hidden; }
+  body:not(.entered) .container {
+    opacity: 0;
+    transform: scale(0.98);
+    pointer-events: none;
+  }
+  body.entered .container {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity .9s ease, transform .9s ease;
+  }
+
+  /* ===== СЦЕНА ВХОДА: ДВЕРИ ===== */
+  .doors-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    background:
+      radial-gradient(circle at 50% 30%, #3a2340 0%, #1a1024 55%, #0c0714 100%);
+    overflow: hidden;
+    transition: opacity .9s ease, visibility .9s;
+  }
+  .doors-scene.opened {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .doors-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 620px; height: 620px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle,
+      rgba(255,209,102,0.35) 0%,
+      rgba(242,143,177,0.18) 40%,
+      transparent 70%);
+    filter: blur(30px);
+    animation: glowPulse 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity: .7; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
+  }
+
+  .doors-sign {
+    position: relative;
+    z-index: 3;
+    padding: 10px 18px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fff2d6, #ffdca8);
+    border: 4px solid var(--brown);
+    box-shadow:
+      0 0 0 5px var(--yellow),
+      0 0 0 9px var(--red),
+      0 0 50px rgba(255,209,102,0.6);
+    animation: signBob 3.2s ease-in-out infinite;
+  }
+  .doors-sign img {
+    display: block;
+    max-width: min(78vw, 420px);
+    max-height: 90px;
+    width: auto;
+    height: auto;
+  }
+  @keyframes signBob {
+    0%,100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-7px) rotate(1deg); }
+  }
+
+  .doors-wrap {
+    position: relative;
+    z-index: 2;
+    width: min(86vw, 520px);
+    height: min(62vh, 460px);
+    border-radius: 14px 14px 6px 6px;
+    border: 5px solid var(--brown);
+    background: #120a1c;
+    box-shadow:
+      0 0 0 4px rgba(255,209,102,.5),
+      0 0 60px rgba(232,93,93,.45),
+      inset 0 0 40px rgba(0,0,0,.7);
+    perspective: 1200px;
+    overflow: hidden;
+  }
+
+  .door {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(160deg, #2c1b38, #1a1024 60%, #120a1c);
+    border: 3px solid var(--brown);
+    transition: transform 1.1s cubic-bezier(.68,-0.1,.27,1.1);
+    will-change: transform;
+    overflow: hidden;
+  }
+  .door-left {
+    left: 0;
+    border-radius: 10px 0 0 6px;
+    transform-origin: left center;
+  }
+  .door-right {
+    right: 0;
+    border-radius: 0 10px 6px 0;
+    transform-origin: right center;
+  }
+
+  .door-glass {
+    position: absolute;
+    inset: 14px;
+    border-radius: 8px;
+    background:
+      linear-gradient(160deg,
+        rgba(255,209,102,0.18) 0%,
+        rgba(242,143,177,0.14) 45%,
+        rgba(125,90,140,0.22) 100%);
+    border: 2px solid rgba(255,255,255,.12);
+    box-shadow:
+      inset 0 0 30px rgba(255,209,102,.18),
+      inset 0 20px 40px rgba(0,0,0,.35);
+  }
+  .door-glass::before {
+    content: '';
+    position: absolute;
+    top: -40%; left: -30%;
+    width: 60%; height: 180%;
+    background: linear-gradient(90deg,
+      transparent, rgba(255,255,255,.14), transparent);
+    transform: rotate(20deg);
+    animation: glassShine 4.5s ease-in-out infinite;
+  }
+  @keyframes glassShine {
+    0%,100% { transform: translateX(0) rotate(20deg); }
+    50% { transform: translateX(220%) rotate(20deg); }
+  }
+
+  .door-handle {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 64px;
+    transform: translateY(-50%);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ffe9a8, #d9a94a);
+    box-shadow: 0 0 12px rgba(255,209,102,.8);
+  }
+  .door-left .door-handle { right: 12px; }
+  .door-right .door-handle { left: 12px; }
+
+  .door-neon {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--yellow), var(--red));
+    box-shadow: 0 0 16px 3px rgba(255,209,102,.8);
+    opacity: .85;
+  }
+  .door-left .door-neon { right: 0; }
+  .door-right .door-neon { left: 0; }
+
+  .doors-seam {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 3px;
+    margin-left: -1.5px;
+    background: rgba(255,209,102,.55);
+    box-shadow: 0 0 14px rgba(255,209,102,.8);
+    z-index: 3;
+    transition: opacity .4s;
+  }
+  .doors-scene.opening .doors-seam { opacity: 0; }
+
+  .doors-scene.opening .door-left {
+    transform: translateX(-106%) rotateY(-18deg);
+  }
+  .doors-scene.opening .door-right {
+    transform: translateX(106%) rotateY(18deg);
+  }
+
+  .doors-hint {
+    position: relative;
+    z-index: 3;
+    color: var(--yellow);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: .5px;
+    text-shadow: 0 0 14px rgba(255,209,102,.8);
+    animation: hintPulse 1.4s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes hintPulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(1.05); }
+  }
+  .doors-scene.opening .doors-hint { opacity: 0; transition: opacity .3s; }
+
+  /* ===== Шапка ===== */
+  .marquee { text-align: center; margin-bottom: 56px; position: relative; }
+  .neon-sign {
+    display: inline-block;
+    padding: 18px 34px;
+    border-radius: 30px;
+    background: linear-gradient(180deg, #fff2d6, #ffdca8);
+    border: 5px solid var(--brown);
+    box-shadow: 0 0 0 6px var(--yellow), 0 0 0 10px var(--red), 0 12px 40px rgba(232,93,93,0.35);
+    position: relative;
+  }
+  .neon-sign h1 {
+    font-size: clamp(1.5rem, 4.5vw, 2.5rem);
+    font-weight: 900;
+    color: var(--red);
+    text-shadow: 2px 2px 0 var(--yellow);
+    letter-spacing: 1px;
+  }
+  .neon-sign .sub {
+    color: var(--brown);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .bulbs { position: absolute; inset: -22px; pointer-events: none; }
+  .bulbs span {
+    position: absolute;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 12px 3px rgba(255,209,102,0.9);
+    animation: blink 1.4s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+  /* ===== Блогер ===== */
+  .blogger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 70px;
+    position: relative;
+  }
+  .blogger.left { flex-direction: row; }
+  .blogger.right { flex-direction: row-reverse; }
+
+  .blogger-img {
+    width: 230px;
+    max-width: 46%;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgba(90,58,46,0.28));
+    animation: floaty 3.4s ease-in-out infinite;
+  }
+  .blogger.right .blogger-img { animation-delay: -1.7s; }
+  @keyframes floaty {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+
+  /* Шевцов — в 3 раза меньше */
+  .blogger.small .blogger-img {
+    width: 77px;
+    max-width: 22%;
+    animation-duration: 4.2s;
+  }
+  .blogger.small .bubble { flex: 1; max-width: 340px; }
+
+  .bubble {
+    position: relative;
+    background: var(--cream);
+    border: 3px solid var(--brown);
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 5px 5px 0 rgba(90,58,46,0.22);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+  .bubble .who {
+    font-weight: 900;
+    color: var(--red);
+    font-size: 1rem;
+    margin-bottom: 5px;
+  }
+  .bubble em { color: var(--red); font-style: normal; font-weight: 700; }
+
+  .bubble::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border: 12px solid transparent;
+  }
+  .blogger.left .bubble::after { left: -26px; border-right-color: var(--brown); }
+  .blogger.left .bubble::before {
+    content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+    left: -19px; width: 0; height: 0; border: 12px solid transparent;
+    border-right-color: var(--cream); z-index: 1;
+  }
+  .blogger.right .bubble::after { right: -26px; border-left-color: var(--brown); }
+  .blogger.right .bubble::before {
+    content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+    right: -19px; width: 0; height: 0; border: 12px solid transparent;
+    border-left-color: var(--cream); z-index: 1;
+  }
+
+  /* ===== Тоша ===== */
+  .tosha-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 80px;
+    background: rgba(255,246,234,0.7);
+    border: 3px solid var(--brown);
+    border-radius: 26px;
+    padding: 22px;
+    box-shadow: 6px 6px 0 rgba(90,58,46,0.22);
+  }
+  .tosha-img {
+    width: 240px;
+    max-width: 45%;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 16px rgba(90,58,46,0.28));
+    animation: floaty 3.8s ease-in-out infinite;
+  }
+  .tosha-text h2 { color: var(--red); font-size: 1.3rem; margin-bottom: 8px; }
+  .tosha-text p { font-size: .98rem; }
+  .tosha-text p + p { margin-top: 8px; }
+  .tosha-text em { color: var(--red); font-style: normal; font-weight: 700; }
+
+  /* ===== Катя ===== */
+  .katya-block {
+    text-align: center;
+    margin-bottom: 80px;
+    padding: 30px 22px;
+    background: linear-gradient(135deg, #fff2d6, #ffd9e8);
+    border: 3px solid var(--brown);
+    border-radius: 28px;
+    box-shadow: 6px 6px 0 rgba(90,58,46,0.22);
+  }
+  .katya-img {
+    width: 300px;
+    max-width: 78%;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 20px;
+    filter: drop-shadow(0 12px 20px rgba(90,58,46,0.3));
+    animation: floaty 4s ease-in-out infinite;
+  }
+  .katya-text { max-width: 600px; margin: 0 auto; font-size: 1.02rem; color: var(--text); }
+  .katya-text .who { font-weight: 900; color: var(--red); font-size: 1.15rem; margin-bottom: 10px; }
+  .katya-text em { color: var(--red); font-style: normal; font-weight: 700; }
+
+  /* ===== Подарок ===== */
+  .gift-area {
+    text-align: center;
+    margin-top: 30px;
+    padding: 30px 16px;
+    border-radius: 28px;
+    border: 3px dashed var(--pink);
+    background: rgba(255,255,255,0.55);
+  }
+  .gift-title {
+    font-size: 1.4rem; font-weight: 900; color: var(--red);
+    text-shadow: 1px 1px 0 var(--yellow); margin-bottom: 18px;
+  }
+  .gift-box {
+    width: 190px; max-width: 60%; cursor: pointer; display: inline-block;
+    animation: wiggle .55s ease-in-out infinite alternate;
+    filter: drop-shadow(0 10px 18px rgba(232,93,93,0.4));
+    transition: transform .2s; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes wiggle {
+    from { transform: rotate(-5deg) scale(1); }
+    to { transform: rotate(5deg) scale(1.07); }
+  }
+  .gift-hint {
+    color: var(--brown); margin-top: 12px; font-weight: 700; font-size: .95rem;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+  .coupons { display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+  .coupons.show { display: grid; }
+  .coupon {
+    background: #fff; border: 2px dashed var(--pink); border-radius: 12px;
+    padding: 12px 10px; font-weight: 800; font-size: .82rem;
+    text-align: center; color: var(--brown); position: relative;
+    box-shadow: 2px 2px 0 rgba(242,143,177,0.35); animation: pop .45s both;
+  }
+  .coupon::before, .coupon::after {
+    content: '✂'; position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--pink); font-size: .75rem;
+  }
+  .coupon::before { left: -7px; }
+  .coupon::after { right: -7px; }
+  .coupon small { display: block; font-weight: 500; color: #b98a9c; font-size: .68rem; margin-top: 4px; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(30px) scale(.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ===== Фредди ===== */
+  .freddy-scene {
+    display: none;
+    text-align: center;
+    margin-top: 46px;
+    padding: 34px 20px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, #3a2340, #1e1326);
+    border: 4px solid var(--brown);
+    box-shadow: 0 0 60px rgba(125,90,140,.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .freddy-scene.show { display: block; animation: pop .8s both; }
+  .freddy-scene::before {
+    content: '⭐ ✨ ⭐ ✨ ⭐';
+    position: absolute; top: 10px; left: 0; right: 0;
+    font-size: 1.1rem; opacity: .5; letter-spacing: 18px;
+  }
+  .freddy-img {
+    width: 230px; max-width: 62%;
+    filter: drop-shadow(0 0 28px rgba(255,209,102,.7));
+    animation: freddySway 2.6s ease-in-out infinite alternate;
+    position: relative; z-index: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes freddySway {
+    from { transform: rotate(-2.5deg) scale(1); }
+    to { transform: rotate(2.5deg) scale(1.04); }
+  }
+  .freddy-text {
+    margin-top: 16px; font-size: 1.1rem; color: var(--yellow);
+    font-weight: 800; min-height: 32px; position: relative; z-index: 1;
+  }
+
+  /* Караоке */
+  .karaoke-lines {
+    margin-top: 18px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+    display: none;
+  }
+  .karaoke-lines.show { display: block; }
+  .karaoke-line {
+    color: rgba(255,209,102,0.3);
+    transition: color .25s, transform .25s, text-shadow .25s;
+    background: linear-gradient(90deg,
+      var(--yellow) 0%,
+      var(--yellow) var(--fill, 0%),
+      rgba(255,209,102,0.3) var(--fill, 0%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .karaoke-line.active {
+    text-shadow: 0 0 18px rgba(255,209,102,0.9);
+    transform: scale(1.06);
+  }
+  .karaoke-line.done { --fill: 100%; color: #ffb4c9; }
+  .karaoke-hint {
+    color: #d8c8e8; font-size: .8rem; margin-top: 10px; position: relative; z-index: 1;
+  }
+
+  .final {
+    display: none; text-align: center; margin-top: 40px; padding: 30px;
+    border-radius: 24px; background: linear-gradient(135deg, #fff2d6, #ffd9e8);
+    border: 3px solid var(--brown); box-shadow: 6px 6px 0 rgba(90,58,46,.25);
+  }
+  .final.show { display: block; animation: pop .8s both; }
+  .final h2 {
+    font-size: clamp(1.5rem, 4vw, 2.3rem); color: var(--red);
+    text-shadow: 2px 2px 0 var(--yellow);
+  }
+  .final p { color: var(--brown); margin-top: 10px; font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .blogger { gap: 4px; margin-bottom: 54px; }
+    .blogger-img { width: 150px; max-width: 42%; }
+    .blogger.small .blogger-img { width: 55px; max-width: 18%; }
+    .bubble { padding: 13px 14px; font-size: .86rem; }
+    .bubble .who { font-size: .9rem; }
+    .tosha-block { flex-direction: column; text-align: center; }
+    .tosha-img { width: 200px; max-width: 70%; }
+    .coupons { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= СЦЕНА ВХОДА: ДВЕРИ ================= -->
+<div class="doors-scene" id="doorsScene" tabindex="0">
+  <div class="doors-glow"></div>
+
+  <div class="doors-sign">
+    <img src="https://i.ibb.co/0Vr6x1J9/IMG-1699.webp"
+         alt="Freddy Fazbear's Pizza"
+         onerror="this.style.display='none'">
+  </div>
+
+  <div class="doors-wrap">
+    <div class="door door-left" id="doorLeft">
+      <div class="door-glass"></div>
+      <div class="door-handle"></div>
+      <div class="door-neon"></div>
+    </div>
+    <div class="door door-right" id="doorRight">
+      <div class="door-glass"></div>
+      <div class="door-handle"></div>
+      <div class="door-neon"></div>
+    </div>
+    <div class="doors-seam"></div>
+  </div>
+
+  <div class="doors-hint">👆 Нажми, чтобы войти</div>
+</div>
+
+<!-- ================= ОСНОВНОЙ КОНТЕНТ ================= -->
+<div class="container">
+
+  <!-- ШАПКА -->
+  <div class="marquee">
+    <div class="neon-sign">
+      <div class="bulbs" id="bulbs"></div>
+      <h1>С Днём Рождения, Дима!</h1>
+      <div class="sub">Freddy Fazbear's Pizza</div>
+    </div>
+  </div>
+
+  <!-- БЛОГЕРЫ -->
+  <div id="bloggers"></div>
+
+  <!-- ТОША -->
+  <div class="tosha-block">
+    <img class="tosha-img"
+         src="https://i.ibb.co/MkyZx4dN/image.png"
+         alt="Тоша"
+         onerror="this.onerror=null; this.src='assets/tosha.png';">
+    <div class="tosha-text">
+      <h2>Тоша 🐱</h2>
+      <p>Мяу. С днём рождения, человек. Ты не всегда вовремя насыпаешь корм, но ты мой человек, и я тебя терплю.</p>
+      <p><em>Ты должен мне 10 почухиваний, 5 рыбных палочек и место на кровати. Спасибо.</em> 😼</p>
+    </div>
+  </div>
+
+  <!-- КАТЯ -->
+  <div class="katya-block">
+    <img class="katya-img"
+         src="https://i.ibb.co/WWs1bStL/23.png"
+         alt="Катя"
+         onerror="this.onerror=null; this.src='assets/me.png';">
+    <div class="katya-text">
+      <div class="who">От Кати 💜</div>
+      <p>Я очень рада, что ты появился в моей жизни, я обожаю слушать как ты рассказываешь о технике и технологиях, обожаю твои дурачества, твою улыбку, твою доброту...<em>и обещаю найти работу</em></p>
+    </div>
+  </div>
+
+  <!-- ПОДАРОК -->
+  <div class="gift-area" id="giftArea">
+    <div class="gift-title">А теперь — подарок! 🎁</div>
+    <img class="gift-box" id="giftBox"
+         src="assets/gift.png"
+         alt="Подарок"
+         onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><text y=%22160%22 font-size=%22150%22>🎁</text></svg>';">
+    <div class="gift-hint" id="giftHint">Нажми на коробку 👆</div>
+    <div class="coupons" id="coupons"></div>
+  </div>
+
+  <!-- ФРЕДДИ -->
+  <div class="freddy-scene" id="freddyScene">
+    <img class="freddy-img" id="freddyImg"
+         src="https://i.ibb.co/7J2cvC2s/image.gif"
+         alt="Фредди поёт на празднике"
+         onerror="this.onerror=null; this.src='assets/freddy.gif';">
+    <div class="freddy-text" id="freddyText">Нажми на Фредди 🎤</div>
+    <div class="karaoke-lines" id="karaokeLines">
+      <div class="karaoke-line">с днем рожденья тебя</div>
+      <div class="karaoke-line">с днем рожденья тебя</div>
+      <div class="karaoke-line">с днем рожденья</div>
+      <div class="karaoke-line">Дорогой Дима</div>
+      <div class="karaoke-line">с днем рожденья тебя!</div>
+    </div>
+    <div class="karaoke-hint" id="karaokeHint"></div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div class="final" id="finalScene">
+    <h2>С днём рождения, Дима! 🎂</h2>
+    <p>Ты — самое лучшее, что со мной случилось.</p>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   1. СЦЕНА ВХОДА: ДВЕРИ (без звука)
+   ============================================================ */
+(function initDoors(){
+  const scene = document.getElementById('doorsScene');
+  if (!scene) return;
+
+  let opened = false;
+
+  function openDoors() {
+    if (opened) return;
+    opened = true;
+
+    scene.classList.add('opening');
+
+    setTimeout(() => {
+      scene.classList.add('opened');
+      document.body.classList.add('entered');
+    }, 1250);
+  }
+
+  scene.addEventListener('click', openDoors);
+  scene.addEventListener('touchstart', openDoors, { passive: true });
+  scene.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openDoors();
+    }
+  });
+})();
+
+/* ============================================================
+   2. БЛОГЕРЫ
+   ============================================================ */
+const bloggers = [
+  {
+    name: 'Максим Кац',
+    side: 'left',
+    img: 'https://i.ibb.co/RkGsPRKy/image.png',
+    fallback: 'assets/katz.png',
+    text: 'Так, давайте разберёмся... У человека день рождения — это факт, который мы не можем оспорить. <em>С днём рождения!</em> Проверял — у тебя всё получится. 😉'
+  },
+  {
+    name: 'Александр Штефанов',
+    side: 'right',
+    img: 'https://i.ibb.co/ycvWfqmq/image.png',
+    fallback: 'assets/shtefanov.png',
+    text: 'Ну это просто <em>охуенно</em>, что у тебя день рождения. Расти большой, не будь лапшой. <em>И да, жена — топ.</em> Ну всё, давай, пока.'
+  },
+  {
+    name: 'Убермаргинал',
+    side: 'left',
+    img: 'https://i.ibb.co/NgqnYZLk/image.png',
+    fallback: 'assets/marginal.png',
+    text: 'С днём рождения, братан. Главное — ты есть. Это уже метафизически круто. <em>Техника — наше всё.</em> 😎'
+  },
+  {
+    name: 'Алексей Шевцов',
+    side: 'right',
+    small: true,
+    img: 'https://i.ibb.co/nNDpxpHF/image.png',
+    fallback: 'assets/shevtsov.png',
+    text: 'День рождения — это точка отсчёта. Человек, который разбирается в технике, понимает, как устроен мир. <em>С днём рождения!</em>'
+  }
+];
+
+const bloggersWrap = document.getElementById('bloggers');
+bloggers.forEach(b => {
+  const row = document.createElement('div');
+  row.className = 'blogger ' + b.side + (b.small ? ' small' : '');
+
+  const img = document.createElement('img');
+  img.className = 'blogger-img';
+  img.src = b.img;
+  img.alt = b.name;
+  img.onerror = function () {
+    if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = b.fallback; }
+    else this.style.display = 'none';
+  };
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = `<div class="who">${b.name}</div><p>${b.text}</p>`;
+
+  row.appendChild(img);
+  row.appendChild(bubble);
+  bloggersWrap.appendChild(row);
+});
+
+/* Лампочки */
+(function makeBulbs(){
+  const box = document.getElementById('bulbs');
+  const count = 26;
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('span');
+    const angle = (i / count) * Math.PI * 2;
+    b.style.left = `calc(50% + ${Math.cos(angle) * 50}% - 4px)`;
+    b.style.top  = `calc(50% + ${Math.sin(angle) * 50}% - 4px)`;
+    b.style.animationDelay = (i * 0.08) + 's';
+    box.appendChild(b);
+  }
+})();
+
+/* ============================================================
+   3. ПОДАРОК
+   ============================================================ */
+const giftBox = document.getElementById('giftBox');
+const giftHint = document.getElementById('giftHint');
+const coupons = document.getElementById('coupons');
+let giftOpened = false;
+
+function openGift() {
+  if (giftOpened) return;
+  giftOpened = true;
+
+  giftBox.style.animation = 'none';
+  giftBox.style.transform = 'scale(1.15) rotate(8deg)';
+  giftBox.src = 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><text y=%22160%22 font-size=%22150%22>🎊</text></svg>';
+  giftHint.textContent = 'Ура! Твои купоны:';
+  giftHint.style.animation = 'none';
+
+  const types = [
+    { title: 'Почухивание спинки', icon: '🤚', count: 10 },
+    { title: 'Почухивание головы', icon: '💆', count: 10 }
+  ];
+  let all = [];
+  types.forEach(t => {
+    for (let i = 0; i < t.count; i++) all.push({ ...t, num: i + 1 });
+  });
+  all.sort(() => Math.random() - 0.5);
+
+  all.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'coupon';
+    el.style.animationDelay = (i * 0.04) + 's';
+    el.innerHTML = `${c.icon} ${c.title}<small>Купон №${c.num} из ${c.count}</small>`;
+    coupons.appendChild(el);
+  });
+  coupons.classList.add('show');
+
+  setTimeout(showFreddy, 2400);
+}
+
+giftBox.addEventListener('click', openGift);
+document.getElementById('giftArea').addEventListener('click', (e) => {
+  if (e.target.closest('#giftBox')) return;
+  if (!giftOpened) openGift();
+});
+
+/* ============================================================
+   4. ФРЕДДИ + КАРАОКЕ (синхрон со звуком)
+   ============================================================ */
+const freddyImg = document.getElementById('freddyImg');
+const freddyText = document.getElementById('freddyText');
+const karaokeLines = document.getElementById('karaokeLines');
+const karaokeHint = document.getElementById('karaokeHint');
+let freddyStarted = false;
+
+function showFreddy() {
+  const scene = document.getElementById('freddyScene');
+  scene.classList.add('show');
+  scene.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* Длительности строк по умолчанию (сек), если метаданные не загрузились */
+const FALLBACK_LINE_DUR = [2.0, 2.0, 1.6, 1.8, 2.6];
+
+freddyImg.addEventListener('click', () => {
+  if (freddyStarted) return;
+  freddyStarted = true;
+
+  freddyText.textContent = '';
+  karaokeLines.classList.add('show');
+  karaokeHint.textContent = '';
+
+  const sources = [
+    'https://res.cloudinary.com/bbrjomrl/video/upload/v1797472785/har-har-2_Ml91lN63.mp3',
+    'assets/freddy-har-har.mp3'
+  ];
+  playWithKaraoke(sources);
+});
+
+function playWithKaraoke(sources, idx = 0) {
+  if (idx >= sources.length) {
+    karaokeHint.textContent = '🔇 Звук не загрузился — караоке идёт по таймеру';
+    startKaraokeByClock(null);
+    return;
+  }
+
+  const audio = new Audio(sources[idx]);
+  audio.volume = 1;
+  audio.preload = 'auto';
+
+  audio.addEventListener('playing', () => {
+    startKaraokeByClock(audio);
+  }, { once: true });
+
+  audio.addEventListener('error', () => {
+    playWithKaraoke(sources, idx + 1);
+  }, { once: true });
+
+  const p = audio.play();
+  if (p !== undefined) {
+    p.catch(() => {
+      playWithKaraoke(sources, idx + 1);
+    });
+  }
+}
+
+function startKaraokeByClock(audio) {
+  const lines = Array.from(karaokeLines.querySelectorAll('.karaoke-line'));
+  if (!lines.length) return;
+
+  let durations;
+  if (audio && isFinite(audio.duration) && audio.duration > 0) {
+    const total = audio.duration;
+    const weights = FALLBACK_LINE_DUR;
+    const sumW = weights.reduce((a, b) => a + b, 0);
+    durations = weights.map(w => total * (w / sumW));
+  } else {
+    durations = FALLBACK_LINE_DUR;
+  }
+
+  const starts = [];
+  let acc = 0;
+  for (const d of durations) { starts.push(acc); acc += d; }
+  const totalDur = acc;
+
+  const startTime = performance.now();
+  let finished = false;
+
+  function tick() {
+    let t;
+    if (audio) {
+      t = audio.currentTime;
+      if (audio.ended || t >= totalDur) {
+        t = totalDur;
+        finished = true;
+      }
+    } else {
+      t = (performance.now() - startTime) / 1000;
+      if (t >= totalDur) { t = totalDur; finished = true; }
+    }
+
+    let activeIdx = -1;
+    for (let i = 0; i < lines.length; i++) {
+      const s = starts[i];
+      const e = s + durations[i];
+      if (t >= s && t < e) { activeIdx = i; break; }
+      if (t >= e) activeIdx = i;
+    }
+
+    lines.forEach((line, i) => {
+      line.classList.toggle('done', t >= starts[i] + durations[i]);
+      const isActive = i === activeIdx && t < totalDur;
+      line.classList.toggle('active', isActive);
+
+      if (isActive) {
+        const local = Math.min(1, Math.max(0, (t - starts[i]) / durations[i]));
+        line.style.setProperty('--fill', (local * 100) + '%');
+      } else if (t >= starts[i] + durations[i]) {
+        line.style.setProperty('--fill', '100%');
+      } else {
+        line.style.setProperty('--fill', '0%');
+      }
+    });
+
+    if (finished) {
+      setTimeout(() => {
+        const f = document.getElementById('finalScene');
+        f.classList.add('show');
+        f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 700);
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
